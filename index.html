@@ -120,9 +120,11 @@ window.__iniciarAplicacao=async function(){
       appId: "1:773592641691:web:8d07e9e83e293f0017d63e",
       measurementId: "G-68LQKR6HK0"
     };
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+    window.auth = auth;
+    window.db = db;
 
     const ESTRUTURA_ORGANIZACIONAL = {
       "Gabinete do Secretário": [
@@ -135,9 +137,9 @@ window.__iniciarAplicacao=async function(){
             "Gerência de Processos Administrativos",
             "Gerência da Ouvidoria Setorial",
             "Diretoria de Programas",
-            "Comissão de Avaliação do Contrato de Gestão"
-            "Unidade de Processos Correcionais"
-            "Procuradoria Trabalhista"
+            "Comissão de Avaliação do Contrato de Gestão",
+            "Unidade de Processos Correcionais",
+            "Procuradoria Trabalhista",
             "Polícia Militar do Estado de Goiás"
  
   
@@ -268,7 +270,7 @@ window.__iniciarAplicacao=async function(){
             "Goiás Previdência (GOIASPREV)",
             "Secretaria de Estado da Ciência, Tecnologia e Inovação (SECTI)",
             "Secretaria de Estado de Desenvolvimento Social (SEDS)",
-            "Secretaria de Estado de Esporte e Lazer (SEEL)"
+            "Secretaria de Estado de Esporte e Lazer (SEEL)",
             "Ipasgo Saúde",
             "Goiás Previdência (Goiasprev)",
             "Companhia de Desenvolvimento Econômico de Goiás (CODEGO)",
@@ -356,6 +358,7 @@ window.__iniciarAplicacao=async function(){
     const STATUS_OPERACIONAIS = ["Em análise", "Pendente", "Em andamento", "Respondido", "Concluído", "Arquivado"];
     const STATUS_PRAZO_LIST = ["No prazo", "Vence hoje", "Vencendo", "Atrasado", "Sem prazo"];
     const STORAGE_KEYS = { filtros: "sgp_clean_filters_v1", aba: "sgp_clean_aba_v1" };
+    Object.assign(window, { ESTRUTURA_ORGANIZACIONAL, SIGLAS_PRINCIPAIS });
 
     let allItems = [];
     let filteredItems = [];
@@ -558,8 +561,10 @@ window.__iniciarAplicacao=async function(){
       btn?.addEventListener('click', async () => {
         try {
           const dados = { ...ultimoRegistroExcluido };
+          const idOriginal = dados.id;
           delete dados.id;
-          await db.collection(COLLECTION_PROCESSOS).add(dados);
+          if (!idOriginal) throw new Error('Identificador original indisponível.');
+          await db.collection(COLLECTION_PROCESSOS).doc(idOriginal).set(dados);
           toast('Exclusão desfeita com sucesso.', 'success');
           ultimoRegistroExcluido = null;
           div.remove();
@@ -3127,6 +3132,8 @@ function imprimirRelatorioAtual() {
       });
     }
 
+    Object.assign(window, { abrirAba, toast });
+    Object.defineProperty(window, "htmlCompletoSelectUnidades", { configurable: true, get: () => htmlCompletoSelectUnidades, set: v => { htmlCompletoSelectUnidades = v; } });
     preencherSelects();
     restaurarFiltros();
     restaurarRascunhoCadastro();
@@ -3176,7 +3183,7 @@ window.__iniciarAplicacao().catch(function(err){
   const COLLECTION_UNIDADES='estrutura_organizacional';
   const COLLECTION_USUARIOS='usuarios';
   const PERFIS={consulta:1,operador:2,gestor:3,administrador:4};
-  let perfilAtual='consulta', unidadesRemotas=[], adminEditingId='', cadastroAlterado=false;
+  let perfilAtual='consulta', unidadesRemotas=[], adminEditingId='', cadastroAlterado=false, unsubscribeUnidades=null;
   const byId=id=>document.getElementById(id);
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
@@ -3251,11 +3258,11 @@ window.__iniciarAplicacao().catch(function(err){
   async function salvarAdmin(){if(!pode('administrador'))return;const nome=byId('adminUnidadeNome').value.trim();if(!nome)return toast('Informe o nome da unidade.','warning');const data={nome,sigla:byId('adminUnidadeSigla').value.trim().toUpperCase(),tipo:byId('adminUnidadeTipo').value,superior:byId('adminUnidadeSuperior').value.trim(),ordem:Number(byId('adminUnidadeOrdem').value||100),ativo:byId('adminUnidadeAtivo').value==='true',alteradoEm:firebase.firestore.FieldValue.serverTimestamp(),alteradoPor:auth.currentUser?.email||''};try{adminEditingId?await db.collection(COLLECTION_UNIDADES).doc(adminEditingId).set(data,{merge:true}):await db.collection(COLLECTION_UNIDADES).add({...data,criadoEm:firebase.firestore.FieldValue.serverTimestamp(),criadoPor:auth.currentUser?.email||''});limparAdmin();toast('Unidade salva.','success')}catch(e){console.error(e);toast('Não foi possível salvar. Verifique as regras do Firestore.','error')}}
   function limparAdmin(){adminEditingId='';['adminUnidadeNome','adminUnidadeSigla','adminUnidadeSuperior'].forEach(id=>byId(id).value='');byId('adminUnidadeTipo').value='Secretaria';byId('adminUnidadeOrdem').value='100';byId('adminUnidadeAtivo').value='true'}
   function renderAdmin(){const box=byId('adminListaUnidades');if(!box)return;const q=norm(byId('adminBuscaUnidade')?.value);const list=unidadesRemotas.filter(u=>!q||norm([u.nome,u.sigla,u.tipo,u.superior].join(' ')).includes(q)).sort((a,b)=>(a.ordem||100)-(b.ordem||100)||a.nome.localeCompare(b.nome,'pt-BR'));byId('adminUnidadesResumo').textContent=`${list.length} unidade(s) exibida(s)`;box.innerHTML=list.length?list.map(u=>`<div class="admin-item"><div><div class="admin-item-title">${esc(u.nome)} ${u.ativo===false?'<span class="unit-type">Inativa</span>':''}</div><div class="admin-item-meta">${esc(u.tipo||'Outro')}${u.sigla?' • '+esc(u.sigla):''}${u.superior?' • '+esc(u.superior):''} • ordem ${u.ordem??100}</div></div><div class="admin-item-actions"><button data-admin-action="edit" data-id="${u.id}">Editar</button><button class="outline" data-admin-action="toggle" data-id="${u.id}">${u.ativo===false?'Ativar':'Desativar'}</button></div></div>`).join(''):'<div class="empty-state"><p>Nenhuma unidade encontrada.</p></div>'}
-  function escutarUnidades(){return db.collection(COLLECTION_UNIDADES).onSnapshot(s=>{unidadesRemotas=[];s.forEach(d=>unidadesRemotas.push({id:d.id,...d.data()}));reconstruirSelects();renderAdmin()},e=>{console.warn('Usando estrutura local:',e);reconstruirSelects()})}
+  function escutarUnidades(){ if(unsubscribeUnidades) unsubscribeUnidades(); unsubscribeUnidades=db.collection(COLLECTION_UNIDADES).onSnapshot(s=>{unidadesRemotas=[];s.forEach(d=>unidadesRemotas.push({id:d.id,...d.data()}));reconstruirSelects();renderAdmin()},e=>{console.warn('Usando estrutura local:',e);reconstruirSelects()})}
   function importarEstruturaInicial(){if(!pode('administrador')||localStorage.getItem('estrutura_importada_v1'))return;db.collection(COLLECTION_UNIDADES).limit(1).get().then(async s=>{if(!s.empty)return;const batch=db.batch();unidadeOptions().forEach(u=>batch.set(db.collection(COLLECTION_UNIDADES).doc(),{...u,criadoEm:firebase.firestore.FieldValue.serverTimestamp(),criadoPor:auth.currentUser?.email||''}));await batch.commit();localStorage.setItem('estrutura_importada_v1','1');toast('Estrutura organizacional inicial importada para o Firestore.','success')}).catch(console.warn)}
   const observer=new MutationObserver(aplicarPermissoes);observer.observe(document.body,{childList:true,subtree:true});
   montarAbaAdmin();criarSelecaoMultipla();monitorarFormulario();bindAdmin();
-  auth.onAuthStateChanged(user=>{if(user){carregarPerfil(user).then(importarEstruturaInicial);escutarUnidades()}else{perfilAtual='consulta';aplicarPermissoes()}});
+  auth.onAuthStateChanged(user=>{if(user){carregarPerfil(user).then(importarEstruturaInicial);escutarUnidades()}else{if(unsubscribeUnidades){unsubscribeUnidades();unsubscribeUnidades=null}perfilAtual='consulta';aplicarPermissoes()}});
 })();
 </script>
 </body></html>
