@@ -64,7 +64,8 @@ body.dark-mode input,body.dark-mode textarea,body.dark-mode select,body.roxo-mod
 .composer-panel:has(#gerenciaManual) .composer-card-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
 .composer-panel:has(#gerenciaManual) .select-structured::after{display:none}
 @media(min-width:1100px){.composer-panel:has(#gerenciaManual) .composer-card-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><noscript><div class="no-js-warning">O JavaScript está desativado. Ative o JavaScript no navegador para usar o sistema.</div></noscript><div id="startupStatus" role="alert"></div><header><h1>Sistema de Gestão de Processos</h1></header><div class="toasts" id="toasts"></div><div id="loginBox" class="container"><div class="card hero"><h3 style="margin-bottom:8px;">Acesso ao sistema</h3><div class="muted" style="margin-bottom:12px;">Entre com seu usuário do Firebase Authentication.</div><div class="grid-2"><div><label for="email">E-mail</label><input type="email" id="email" placeholder="Digite seu e-mail" /></div><div><label for="senha">Senha</label><input type="password" id="senha" placeholder="Digite sua senha" /></div></div><div class="btn-row"><button type="button" id="btnEntrar">Entrar</button><button type="button" class="success" id="btnCadastrar">Cadastrar usuário</button><button type="button" class="secondary" id="btnResetar">Esqueci a senha</button></div><div id="statusLogin" class="feedback hidden"></div></div></div><div id="appBox" class="container hidden"><div class="card hero"><div class="topbar"><div><h3 style="margin-bottom:6px;">Painel de Processos</h3><div class="user-box">Usuário logado: <strong id="usuarioLogado">-</strong><span id="perfilUsuario" class="profile-pill">Consulta</span></div></div><div class="toolbar"><button type="button" class="theme-toggle" id="btnTema">🌙 Modo escuro</button><button type="button" class="secondary" style="width:auto; min-width:220px;" id="btnNotificacao">Ativar notificações</button><button type="button" class="danger" style="width:auto; min-width:140px;" id="btnSair">Sair</button></div></div><div class="global-search-shell" role="search" aria-label="Pesquisa geral do sistema"><label for="buscaGlobal" class="muted" style="display:block; margin-bottom:6px;">Pesquisa geral</label><div class="search-input-wrap global-search-input-wrap"><span class="search-icon" aria-hidden="true">🔎</span><input id="buscaGlobal" type="search" placeholder="Pesquisar processos, interessados, assuntos, áreas, secretarias, órgãos ou unidades..." autocomplete="off" spellcheck="false" aria-controls="painelBuscaGlobal" aria-expanded="false" /><button type="button" class="search-clear hidden" id="btnLimparBuscaGlobal" aria-label="Limpar pesquisa">✕</button></div><div id="painelBuscaGlobal" class="global-search-panel hidden" role="region" aria-live="polite" aria-label="Resultados da pesquisa"></div></div></div><div class="card"><div class="tabs"><button type="button" id="tabProcessosBtn" class="tab-btn active">Processos</button><button type="button" id="tabDashboardBtn" class="tab-btn">Dashboard</button><button type="button" id="btnAbrirRelatorio" class="tab-btn">Relatório</button></div><div id="abaProcessos"><div class="workspace-grid"><aside class="left-pane"><div class="box-soft composer-card lux"><div class="composer-hero"><div class="composer-hero-top"><div><h3>Novo processo</h3></div></div></div><div class="composer-stage-grid"><div class="composer-shell-elevated"><div class="composer-panel-kicker">1. Conteúdo base</div>
+</style><!-- catalogo-estavel-2026-12-15 -->
+</head><body><noscript><div class="no-js-warning">O JavaScript está desativado. Ative o JavaScript no navegador para usar o sistema.</div></noscript><div id="startupStatus" role="alert"></div><header><h1>Sistema de Gestão de Processos</h1></header><div class="toasts" id="toasts"></div><div id="loginBox" class="container"><div class="card hero"><h3 style="margin-bottom:8px;">Acesso ao sistema</h3><div class="muted" style="margin-bottom:12px;">Entre com seu usuário do Firebase Authentication.</div><div class="grid-2"><div><label for="email">E-mail</label><input type="email" id="email" placeholder="Digite seu e-mail" /></div><div><label for="senha">Senha</label><input type="password" id="senha" placeholder="Digite sua senha" /></div></div><div class="btn-row"><button type="button" id="btnEntrar">Entrar</button><button type="button" class="success" id="btnCadastrar">Cadastrar usuário</button><button type="button" class="secondary" id="btnResetar">Esqueci a senha</button></div><div id="statusLogin" class="feedback hidden"></div></div></div><div id="appBox" class="container hidden"><div class="card hero"><div class="topbar"><div><h3 style="margin-bottom:6px;">Painel de Processos</h3><div class="user-box">Usuário logado: <strong id="usuarioLogado">-</strong><span id="perfilUsuario" class="profile-pill">Consulta</span></div></div><div class="toolbar"><button type="button" class="theme-toggle" id="btnTema">🌙 Modo escuro</button><button type="button" class="secondary" style="width:auto; min-width:220px;" id="btnNotificacao">Ativar notificações</button><button type="button" class="danger" style="width:auto; min-width:140px;" id="btnSair">Sair</button></div></div><div class="global-search-shell" role="search" aria-label="Pesquisa geral do sistema"><label for="buscaGlobal" class="muted" style="display:block; margin-bottom:6px;">Pesquisa geral</label><div class="search-input-wrap global-search-input-wrap"><span class="search-icon" aria-hidden="true">🔎</span><input id="buscaGlobal" type="search" placeholder="Pesquisar processos, interessados, assuntos, áreas, secretarias, órgãos ou unidades..." autocomplete="off" spellcheck="false" aria-controls="painelBuscaGlobal" aria-expanded="false" /><button type="button" class="search-clear hidden" id="btnLimparBuscaGlobal" aria-label="Limpar pesquisa">✕</button></div><div id="painelBuscaGlobal" class="global-search-panel hidden" role="region" aria-live="polite" aria-label="Resultados da pesquisa"></div></div></div><div class="card"><div class="tabs"><button type="button" id="tabProcessosBtn" class="tab-btn active">Processos</button><button type="button" id="tabDashboardBtn" class="tab-btn">Dashboard</button><button type="button" id="btnAbrirRelatorio" class="tab-btn">Relatório</button></div><div id="abaProcessos"><div class="workspace-grid"><aside class="left-pane"><div class="box-soft composer-card lux"><div class="composer-hero"><div class="composer-hero-top"><div><h3>Novo processo</h3></div></div></div><div class="composer-stage-grid"><div class="composer-shell-elevated"><div class="composer-panel-kicker">1. Conteúdo base</div>
 <textarea id="entrada" placeholder="Cole o texto do processo aqui...
 Exemplo:
 Processo nº 12345/2026
@@ -369,6 +370,53 @@ window.__iniciarAplicacao=async function(){
         "Central de Abastecimento de Goiás S.A.": "CEASA",
         "Companhia CELG de Participações": "CELGPAR"
       });
+    // Siglas confirmadas pela usuária; mantêm os nomes usados como identificadores dos processos.
+    const SIGLAS_CONFIRMADAS = {
+      "Chefia de Gabinete": "GABINETE",
+      "Comunicação Setorial": "COMSET",
+      "Escritório de Projetos Setorial": "PMO",
+      "Gerência da Secretaria-Geral": "GESG",
+      "Procuradoria Setorial": "PROCSET",
+      "Gerência da Ouvidoria Setorial": "GEOS",
+      "Comissão de Avaliação do Contrato de Gestão": "CACG/OVG",
+      "Superintendência de Gestão Integrada": "SGI",
+      "Gerência de Planejamento Institucional": "GPI",
+      "Gerência de Compras Governamentais": "GECG",
+      "Gerência de Apoio Administrativo e Logístico": "GEAAL",
+      "Gerência de Consolidação e Tratamento de Dados": "GESTD",
+      "Seção de Contratos": "SEC",
+      "Seção de Patrimônio": "SEP",
+      "Seção de Transporte": "SET",
+      "Gerência de Infraestrutura e Manutenção Predial": "GEINFRA",
+      "Gerência de Gestão e Desenvolvimento de Pessoas": "GGDP",
+      "Gerência de Execução Orçamentária e Financeira": "GEOF",
+      "Gerência de Convênios e Governança Corporativa": "GCGC",
+      "Gerência de Contabilidade": "GECONT",
+      "Gerência de Modernização Institucional e Processos": "GEMOP",
+      "Superintendência de Sistemas de Informação": "SSI",
+      "Gerência de Infraestrutura Tecnológica e Serviços": "GEITS",
+      "Diretoria Executiva de Liquidação de Estatais": "DELE",
+      "Gerência de Governança de Estatais": "ESTATAIS",
+      "Diretoria Executiva de Saúde e Segurança do Servidor": "DESSS",
+      "Subsecretaria de Gestão e Desenvolvimento de Pessoas": "SGDP",
+      "Gerência de Normas e Critérios de Produtividade": "GNCP",
+      "Gerência de Perfil e Alocação de Pessoas": "GEPAP",
+      "Diretoria Executiva da Escola de Governo": "SEG",
+      "Subsecretaria de Inovação da Gestão e dos Serviços Públicos": "INOVAÇÃO",
+      "Superintendência Central de Transformação Pública": "SCTP",
+      "Superintendência de Inovação da Gestão Pública": "SUPERINOVAÇÃO",
+      "Superintendência da Gestão do Atendimento ao Cidadão": "SGAC",
+      "Gerência de Estratégia do Atendimento ao Cidadão": "GERES",
+      "Gerência de Operação do Atendimento ao Cidadão": "GEROP",
+      "Gerência de Relacionamento com Municípios e Parceiros": "GEREM",
+      "Subsecretaria de Logística e Patrimônio": "SUBLP",
+      "Superintendência Central do Patrimônio Imobiliário": "SUPATI",
+      "Gerência de Vistoria e Topografia": "GVT",
+      "Gerência de Regularização de Ocupações": "GRO",
+      "Superintendência Central de Logística e Patrimônio Mobiliário": "SCLPM",
+      "Superintendência Central de Compras e Contratos": "SCC"
+};
+    Object.assign(SIGLAS_PRINCIPAIS, SIGLAS_CONFIRMADAS);
 const SIGLAS_PARA_UNIDADE = Object.fromEntries(Object.entries(SIGLAS_PRINCIPAIS).map(([nome, sigla]) => [sigla.toUpperCase(), nome]));
     let AREAS = Object.keys(ESTRUTURA_ORGANIZACIONAL);
     let TODAS_UNIDADES = Object.values(ESTRUTURA_ORGANIZACIONAL).flat();
@@ -3232,7 +3280,7 @@ function imprimirRelatorioAtual() {
   }
   function sincronizarEstrutura(){
     const mapa={};
-    unidadeOptions().forEach(u=>{const superior=(u.superior||'').trim();if(superior){(mapa[superior]??=[]).push(u.nome);}else{mapa[u.nome]??=[];}if(u.sigla)SIGLAS_PRINCIPAIS[u.nome]=u.sigla;});
+    unidadeOptions().forEach(u=>{const superior=(u.superior||'').trim();if(superior){(mapa[superior]??=[]).push(u.nome);}else{mapa[u.nome]??=[];}if(u.sigla && !SIGLAS_CONFIRMADAS[u.nome])SIGLAS_PRINCIPAIS[u.nome]=u.sigla;});
     Object.keys(ESTRUTURA_ORGANIZACIONAL).forEach(k=>delete ESTRUTURA_ORGANIZACIONAL[k]);
     Object.assign(ESTRUTURA_ORGANIZACIONAL,mapa);
     AREAS=Object.keys(ESTRUTURA_ORGANIZACIONAL);
@@ -3253,12 +3301,19 @@ function imprimirRelatorioAtual() {
       grupo.lista.push(nome);conhecidos.add(norm(nome));
     });
     const ids=['gerenciaManual','gerenciaManual2','gerenciaManual3','editGerencia','editGerencia2','editGerencia3','filtroGerencia','relatorioGerenciaFiltro'];
-    const op=(nome)=>`<option value="${esc(nome)}">${esc(limparSiglaDuplicada(nome,SIGLAS_PRINCIPAIS[nome]||''))}</option>`;
-    const html=grupos.map((g,i)=>`<optgroup label="${esc((i+1)+'. '+g.nome+' ('+g.lista.length+' unidades)')}">${op(g.nome)}${g.lista.filter(nome=>norm(nome)!==norm(g.nome)).map(op).join('')}</optgroup>`).join('');
-    ids.forEach(id=>{const el=byId(id);if(!el)return;const atual=el.value;const vazio=id.toLowerCase().includes('filtro')?'Todas':'Selecione uma unidade';el.innerHTML=`<option value="">${vazio}</option>`+html;if([...el.options].some(o=>o.value===atual))el.value=atual;});
+    const op=(nome)=>{const sigla=SIGLAS_PRINCIPAIS[nome]||'';const rotulo=limparSiglaDuplicada(nome,sigla);const temSigla=sigla&&rotulo.toLocaleUpperCase('pt-BR').includes('('+sigla.toLocaleUpperCase('pt-BR')+')');return `<option value="${esc(nome)}">${esc(rotulo)}${sigla&&!temSigla?' ('+esc(sigla)+')':''}</option>`;};
+    const html=grupos.map((g,i)=>`<optgroup label="${esc((i+1)+'. '+g.nome+(SIGLAS_PRINCIPAIS[g.nome]?' — '+SIGLAS_PRINCIPAIS[g.nome]:'')+' ('+g.lista.length+' unidades)')}">${op(g.nome)}${g.lista.filter(nome=>norm(nome)!==norm(g.nome)).map(op).join('')}</optgroup>`).join('');
+    ids.forEach(id=>{const el=byId(id);if(!el)return;const atual=el.value;const vazio=id.toLowerCase().includes('filtro')?'Todas':'Selecione uma unidade';const novoHTML=`<option value="">${vazio}</option>`+html;
+      if(el.dataset.catalogoHash===String(novoHTML.length)+':'+novoHTML.slice(-120))return;
+      if(document.activeElement===el){el.dataset.catalogoPendente='1';return;}
+      el.innerHTML=novoHTML;el.dataset.catalogoHash=String(novoHTML.length)+':'+novoHTML.slice(-120);
+      if([...el.options].some(o=>o.value===atual))el.value=atual;});
     if(typeof htmlCompletoSelectUnidades!=='undefined'&&byId('gerenciaManual'))htmlCompletoSelectUnidades=byId('gerenciaManual').innerHTML;
     atualizarSelecaoMultipla();
   }
+  ['gerenciaManual','gerenciaManual2','gerenciaManual3','editGerencia','editGerencia2','editGerencia3','filtroGerencia','relatorioGerenciaFiltro'].forEach(id=>{
+    const el=byId(id);if(el)el.addEventListener('blur',()=>{if(el.dataset.catalogoPendente){delete el.dataset.catalogoPendente;setTimeout(reconstruirSelects,0);}});
+  });
   function criarSelecaoMultipla(){
     const grid=byId('gerenciaManual')?.closest('.composer-card-grid-2'); if(!grid||byId('multiUnitSelected'))return;
     grid.insertAdjacentHTML('beforebegin','<div class="multi-unit-shell"><div id="multiUnitSelected" class="multi-unit-selected"><span class="multi-unit-empty">Nenhuma unidade selecionada.</span></div><div class="select-helper">Escolha até três unidades. As etiquetas permitem revisar ou remover uma seleção sem procurar novamente.</div></div>');
@@ -3283,9 +3338,9 @@ function imprimirRelatorioAtual() {
   function renderAdmin(){const box=byId('adminListaUnidades');if(!box)return;const q=norm(byId('adminBuscaUnidade')?.value);const defaults=unidadeOptions().filter(u=>!u.id);const list=[...unidadesRemotas,...defaults].filter(u=>!q||norm([u.nome,u.sigla,u.tipo,u.superior].join(' ')).includes(q)).sort((a,b)=>(a.ordem||100)-(b.ordem||100)||a.nome.localeCompare(b.nome,'pt-BR'));byId('adminUnidadesResumo').textContent=`${list.length} unidade(s) exibida(s)`;box.innerHTML=list.length?list.map(u=>`<div class="admin-item"><div><div class="admin-item-title">${esc(u.nome)} ${u.ativo===false?'<span class="unit-type">Inativa</span>':''}</div><div class="admin-item-meta">${esc(u.tipo||'Outro')}${u.sigla?' • '+esc(u.sigla):''}${u.superior?' • '+esc(u.superior):''} • ordem ${u.ordem??100}</div></div><div class="admin-item-actions">${u.id?`<button data-admin-action="edit" data-id="${u.id}">Editar</button><button class="outline" data-admin-action="toggle" data-id="${u.id}">${u.ativo===false?'Ativar':'Desativar'}</button>`:'<span class="muted">Padrão local</span>'}</div></div>`).join(''):'<div class="empty-state"><p>Nenhuma unidade encontrada.</p></div>'}
   function escutarUnidades(){return db.collection(COLLECTION_UNIDADES).onSnapshot(s=>{unidadesRemotas=[];s.forEach(d=>unidadesRemotas.push({id:d.id,...d.data()}));reconstruirSelects();renderAdmin()},e=>{console.warn('Usando estrutura local:',e);reconstruirSelects()})}
   function importarEstruturaInicial(){if(!pode('administrador')||localStorage.getItem('estrutura_importada_v1'))return;db.collection(COLLECTION_UNIDADES).limit(1).get().then(async s=>{if(!s.empty)return;const batch=db.batch();unidadeOptions().forEach(u=>batch.set(db.collection(COLLECTION_UNIDADES).doc(),{...u,criadoEm:firebase.firestore.FieldValue.serverTimestamp(),criadoPor:auth.currentUser?.email||''}));await batch.commit();localStorage.setItem('estrutura_importada_v1','1');toast('Estrutura organizacional inicial importada para o Firestore.','success')}).catch(console.warn)}
-  const observer=new MutationObserver(()=>{if(auth.currentUser)aplicarPermissoes();});const tabelaObservada=byId("tbodyProcessos");if(tabelaObservada)observer.observe(tabelaObservada,{childList:true});
+  // Permissões aplicadas no login; não observar cada atualização da tabela.
   montarAbaAdmin();criarSelecaoMultipla();monitorarFormulario();bindAdmin();
-  auth.onAuthStateChanged(user=>{if(user){carregarPerfil(user);if(window.__unsubUnidades)window.__unsubUnidades();window.__unsubUnidades=escutarUnidades()}else{if(window.__unsubUnidades){window.__unsubUnidades();window.__unsubUnidades=null;}perfilAtual='consulta';aplicarPermissoes()}});
+  auth.onAuthStateChanged(user=>{if(user){carregarPerfil(user);if(window.__uidUnidades!==user.uid){if(window.__unsubUnidades)window.__unsubUnidades();window.__uidUnidades=user.uid;window.__unsubUnidades=escutarUnidades()}}else{if(window.__unsubUnidades){window.__unsubUnidades();window.__unsubUnidades=null;}window.__uidUnidades=null;perfilAtual='consulta';aplicarPermissoes()}});
 
     auth.onAuthStateChanged((user) => {
       if (user) {
