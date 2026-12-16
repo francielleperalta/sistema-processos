@@ -2391,7 +2391,7 @@ function imprimirRelatorioAtual() {
       tbodyProcessos.innerHTML = itens.map(item => {
         const classeLinha = obterClasseLinha(item.statusPrazo);
         const unidadeExibida = formatarGerenciasTexto(item);
-        const badgePrazo = gerarBadgePrazo(item.dataFinal, item.semPrazo).replace('class="badge ', 'class="badge status-strong ');
+        const badgePrazo = gerarBadgePrazo(item.dataFinal, item.semPrazo, item.horaFinal).replace('class="badge ', 'class="badge status-strong ');
         const ultimaAlteracao = formatarDataHora(item.alteradoEm);
         const botaoRespondido = processoComPrazoPendente(item) ? '<button type="button" class="success" data-action="respondido" aria-label="Confirmar processo como respondido">✓ Respondido</button>' : '';
         const botaoProrrogar = processoComPrazoPendente(item) ? '<button type="button" class="light" data-action="prorrogar">Prorrogar</button>' : '';
@@ -2467,33 +2467,46 @@ function imprimirRelatorioAtual() {
       return 3;
     }
 
-    function renderCentralPendencias(itens) {
-      const box = $("centralPendencias");
-      if (!box) return;
-      const pendencias = [...itens]
-        .filter(i => processoComPrazoPendente(i) && (i.diasRestantes === 1 || i.diasRestantes < 0))
-        .sort((a, b) => prioridadePendencia(a) - prioridadePendencia(b) || (a.diasRestantes ?? 9999) - (b.diasRestantes ?? 9999))
-        .slice(0, 8);
-      if (!pendencias.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+    function obterPendenciasAviso() {
+      const limite = Math.max(1, Math.min(30, Number(limiteVencendo?.value) || 3));
+      return allItems.filter(processoComPrazoPendente).map(item => ({
+        ...item,
+        diasRestantes: calcDiasRestantes(item.dataFinal, item.horaFinal),
+        statusPrazo: obterStatusPrazo(item.dataFinal, item.semPrazo, item.horaFinal)
+      })).filter(item => item.diasRestantes !== null && item.diasRestantes <= limite)
+        .sort((a,b) => prioridadePendencia(a)-prioridadePendencia(b) || a.diasRestantes-b.diasRestantes || String(a.processo).localeCompare(String(b.processo),'pt-BR'));
+    }
+    function renderCentralPendencias() {
+      const box = $("centralPendencias"); if (!box) return;
+      const pendencias = obterPendenciasAviso();
+      if (!pendencias.length) {box.classList.add('hidden');box.innerHTML='';return;}
       const cards = pendencias.map(item => {
-        const classe = item.statusPrazo === "Atrasado" ? "atrasado" : item.statusPrazo === "Vence hoje" ? "hoje" : "vencendo";
-        const dias = item.diasRestantes < 0 ? `Atrasado há ${Math.abs(item.diasRestantes)} dia(s)` : item.diasRestantes === 0 ? "Vence hoje" : `Vence em ${item.diasRestantes} dia(s)`;
-        return `<div class="pendencia-card ${classe}"><div class="p-top"><div class="p-processo">${escapeHtml(item.processo || '(sem número)')}</div><span class="badge ${gerarBadgePrazo(item.dataFinal, item.semPrazo).match(/badge-[a-z-]+/)?.[0] || 'badge-vencendo'}">${escapeHtml(item.statusPrazo)}</span></div><div class="p-meta">${escapeHtml(item.assunto || 'Sem assunto')}<br>${escapeHtml(formatarGerenciasTexto(item))} • ${escapeHtml(formatarDataISOparaBR(item.dataFinal))} • ${escapeHtml(dias)}</div><div class="pendencia-actions"><button type="button" data-pendencia-action="view" data-id="${item.id}">Ver</button><button type="button" data-pendencia-action="respondido" data-id="${item.id}" aria-label="Confirmar processo como respondido">✓ Respondido</button><button type="button" data-pendencia-action="prorrogar" data-id="${item.id}">Prorrogar</button></div></div>`;
+        const classe = item.statusPrazo === 'Atrasado' ? 'atrasado' : item.statusPrazo === 'Vence hoje' ? 'hoje' : 'vencendo';
+        const dias = item.diasRestantes < 0 ? `Atrasado há ${Math.abs(item.diasRestantes)} dia(s)` : item.diasRestantes === 0 ? 'Vence hoje' : `Vence em ${item.diasRestantes} dia(s)`;
+        return `<div class="pendencia-card ${classe}"><div class="p-top"><div class="p-processo">${escapeHtml(item.processo||'(sem número)')}</div><span class="badge badge-${classe==='hoje'?'vence-hoje':classe}">${escapeHtml(item.statusPrazo)}</span></div><div class="p-meta">${escapeHtml(item.assunto||'Sem assunto')}<br>${escapeHtml(formatarGerenciasTexto(item))} • ${escapeHtml(formatarPrazoCompleto(item.dataFinal,item.horaFinal))} • ${escapeHtml(dias)}</div><div class="pendencia-actions"><button type="button" data-pendencia-action="view" data-id="${escapeHtml(item.id)}">Ver</button><button type="button" data-pendencia-action="respondido" data-id="${escapeHtml(item.id)}">✓ Respondido</button><button type="button" data-pendencia-action="prorrogar" data-id="${escapeHtml(item.id)}">Prorrogar</button></div></div>`;
       }).join('');
-      box.innerHTML = `<div class="central-pendencias-head"><div><div class="central-pendencias-title">Central de pendências de resposta</div><div class="central-pendencias-sub">Exibe processos com prazo ativo que estão atrasados ou faltando exatamente 1 dia para vencer.</div></div><div class="central-pendencias-counter">${pendencias.length} pendência(s) crítica(s)</div></div><div class="central-pendencias-grid">${cards}</div>`;
-      box.classList.remove("hidden");
-      box.querySelectorAll("[data-pendencia-action]").forEach(btn => btn.addEventListener("click", (e) => { e.preventDefault(); const id = btn.dataset.id; const action = btn.dataset.pendenciaAction; if (action === "view") abrirDrawer(id); if (action === "respondido") marcarProcessoRespondido(id); if (action === "prorrogar") prorrogarPrazoProcesso(id); }));
+      box.innerHTML=`<div class="central-pendencias-head"><div><div class="central-pendencias-title">Avisos de prazos e pendências</div><div class="central-pendencias-sub">Todos os processos ativos atrasados, vencendo hoje ou nos próximos ${Math.max(1,Number(limiteVencendo?.value)||3)} dias, independentemente dos filtros da tabela.</div></div><div class="central-pendencias-counter">${pendencias.length} aviso(s)</div></div><div class="central-pendencias-grid">${cards}</div>`;
+      box.classList.remove('hidden');
+      box.querySelectorAll('[data-pendencia-action]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();const id=btn.dataset.id,action=btn.dataset.pendenciaAction;if(action==='view')abrirDrawer(id);if(action==='respondido')marcarProcessoRespondido(id);if(action==='prorrogar')prorrogarPrazoProcesso(id);}));
     }
-
-    function renderAlertas(itens, enviarNotificacao = false) {
-      // A Central de pendências de resposta substitui a caixa antiga "Avisos de prazo".
-      // Mantemos esta função apenas para limpar qualquer conteúdo antigo e preservar compatibilidade.
-      if (alertasPrazo) {
-        alertasPrazo.classList.add("hidden");
-        alertasPrazo.innerHTML = "";
-      }
+    function renderAlertas(itens, enviarNotificacao=false) {
+      const pendencias=obterPendenciasAviso();
+      if(alertasPrazo){alertasPrazo.classList.add('hidden');alertasPrazo.innerHTML='';}
+      if(!enviarNotificacao || !('Notification' in window) || Notification.permission!=='granted' || !auth.currentUser)return;
+      // Uma notificação resumida por dia e usuário, evitando alertas repetidos a cada atualização.
+      const chave='sgp_alerta_prazos_'+auth.currentUser.uid+'_'+todayISO();
+      const assinatura=pendencias.map(i=>i.id+':'+i.dataFinal+':'+i.statusPrazo).join('|');
+      if(!pendencias.length || localStorage.getItem(chave)===assinatura)return;
+      try{
+        const atrasados=pendencias.filter(i=>i.statusPrazo==='Atrasado').length;
+        const hoje=pendencias.filter(i=>i.statusPrazo==='Vence hoje').length;
+        new Notification('Sistema de Gestão de Processos',{
+          body:`${pendencias.length} processo(s) exigem atenção: ${atrasados} atrasado(s), ${hoje} vencendo hoje. Consulte a Central de pendências.`,
+          tag:'sgp-prazos-'+auth.currentUser.uid
+        });
+        localStorage.setItem(chave,assinatura);
+      }catch(e){console.warn('Notificação do navegador indisponível:',e);}
     }
-
 
     function destroyCharts() {
       [chartPrazo, chartSGI, chartEntradas, chartSituacao, chartAreas, chartRespostas, chartCriticidadeGerencia].forEach(c => { if (c) c.destroy(); });
@@ -2716,12 +2729,12 @@ function imprimirRelatorioAtual() {
       listaRespondidos.querySelectorAll('[data-respondido-action="view"]').forEach(btn => btn.addEventListener('click', () => abrirDrawer(btn.dataset.id)));
     }
 
-    function renderEverything(notificar = true) {
+    function renderEverything(notificar = false) {
       filteredItems = getFilteredItems();
       renderTable(filteredItems);
       renderResumo(filteredItems);
-      renderAlertas(filteredItems, notificar);
-      renderCentralPendencias(filteredItems);
+      renderAlertas(allItems, notificar);
+      renderCentralPendencias();
       renderDashboard(filteredItems);
       if (abaRespondidos && !abaRespondidos?.classList.contains("hidden")) renderRespondidos();
       atualizarCardsAtivos();
@@ -2950,7 +2963,7 @@ function imprimirRelatorioAtual() {
       const status = await Notification.requestPermission();
       if (status === 'granted') {
         toast('Avisos do navegador ativados.', 'success');
-        renderAlertas(filteredItems, true);
+        renderEverything(true);
       } else {
         toast('Permissão de notificação não concedida.', 'warning');
       }
